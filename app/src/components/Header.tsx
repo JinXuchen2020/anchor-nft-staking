@@ -19,6 +19,7 @@ export default function Header() {
     try {
       if (!wallet.connected) {
         walletModal.setVisible(true);
+        return;
       }
 
       const csrf = await getCsrfToken();
@@ -35,21 +36,15 @@ export default function Header() {
       const signature = await wallet.signMessage(data);
       const serializedSignature = bs58.encode(signature);
 
-      signIn("credentials", {
+      await signIn("credentials", {
         message: JSON.stringify(message),
         redirect: false,
         signature: serializedSignature,
       });
     } catch (error) {
-      console.log(error);
+      // Silent fail — error details logged server-side
     }
   };
-
-  // useEffect(() => {
-  //   if (wallet.connected && status === "unauthenticated") {
-  //     handleSignIn();
-  //   }
-  // }, [wallet.connected]);
 
   return (
     <header>

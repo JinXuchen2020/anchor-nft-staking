@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend — Anchor NFT Staking
 
-## Getting Started
+Next.js 15 前端，提供 NFT 质押管理界面。
 
-First, run the development server:
+## 环境变量
+
+复制项目根目录的示例文件到 `.env.local`：
+
+```bash
+cp .env.example .env.local
+```
+
+配置项说明见根目录 README 环境变量章节。
+
+## 前置条件
+
+确保根目录已执行 `anchor build`，生成合约 IDL 和 TypeScript 类型（位于 `../target/`）。
+
+## 启动
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 构建
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 主要组件
 
-## Learn More
+| 组件 | 说明 |
+|------|------|
+| `Connector` | 钱包连接 + Provider 注入 |
+| `StakeMarket` | 质押市场，展示用户钱包和 vault 中的 NFT |
+| `Header` | 导航栏 + 钱包认证 |
 
-To learn more about Next.js, take a look at the following resources:
+## 依赖
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+详见 `package.json`。关键依赖：
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `@solana/wallet-adapter-*` — 钱包连接
+- `@coral-xyz/anchor` — Anchor 客户端
+- `next-auth` — Solana 钱包签名认证
+- `styled-components` — 样式
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> 完整项目文档参见根目录 [README.md](../README.md)

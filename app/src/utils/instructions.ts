@@ -6,18 +6,13 @@ import { AnchorNftStaking } from "./anchor_nft_staking"
 export const createStakeIx = async (
   program: Program<AnchorNftStaking>,
   staker: PublicKey,
-  nftMint: PublicKey
+  nftMint: PublicKey,
+  masterEdition: PublicKey
 ) => {
-  const { userNftAccount } = await getProgramPdaAddresses(
-    program,
-    staker,
-    nftMint
-  )
-
   const ix = await program.methods
     .stake()
     .accounts({
-      nftEdition: userNftAccount,
+      nftEdition: masterEdition,
       nftMint: nftMint,
     })
     .instruction()
@@ -27,13 +22,14 @@ export const createStakeIx = async (
 
 export const createRedeemIx = async (
   program: Program<AnchorNftStaking>,
-  nftMint: PublicKey
+  nftTokenAccount: PublicKey,
+  stakeMint: PublicKey
 ) => {
   const ix = await program.methods
     .redeem()
     .accounts({
-      nftTokenAccount: nftMint,
-      stakeMint: nftMint, // Assuming stakeMint is the same as nftMint for this example
+      nftTokenAccount: nftTokenAccount,
+      stakeMint: stakeMint,
     })
     .instruction()
 
@@ -43,9 +39,11 @@ export const createRedeemIx = async (
 export const createUnstakeIx = async (
   program: Program<AnchorNftStaking>,
   staker: PublicKey,
-  nftMint: PublicKey
+  nftMint: PublicKey,
+  masterEdition: PublicKey,
+  stakeMint: PublicKey
 ) => {
-  const { userNftAccount, pdaNftAccount } = await getProgramPdaAddresses(
+  const { userNftAccount } = await getProgramPdaAddresses(
     program,
     staker,
     nftMint
@@ -55,9 +53,9 @@ export const createUnstakeIx = async (
     .unstake()
     .accounts({
       nftTokenAccount: userNftAccount,
-      nftEdition: pdaNftAccount,
+      nftEdition: masterEdition,
       nftMint: nftMint,
-      stakeMint: nftMint, // Assuming stakeMint is the same as nftMint for this example
+      stakeMint: stakeMint,
     })
     .instruction()
 
