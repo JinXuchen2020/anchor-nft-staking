@@ -18,6 +18,8 @@ pub mod anchor_nft_staking {
 
     use super::*;
 
+    const SECONDS_PER_DAY: i64 = 86400;
+
     pub fn stake(ctx: Context<Stake>) -> Result<()> {
         require!(
             ctx.accounts.stake_state.stake_state == StakeState::Unstaked,
@@ -118,7 +120,7 @@ pub mod anchor_nft_staking {
             .reward_per_day
             .checked_mul(duration as u64)
             .ok_or(StakeError::MathOverflow)?
-            .checked_div(86400)
+            .checked_div(SECONDS_PER_DAY)
             .ok_or(StakeError::MathOverflow)?;
 
         if redeem_amount == 0 {
@@ -197,7 +199,7 @@ pub mod anchor_nft_staking {
                     .reward_per_day
                     .checked_mul(duration as u64)
                     .ok_or(StakeError::MathOverflow)?
-                    .checked_div(86400)
+                    .checked_div(SECONDS_PER_DAY)
                     .ok_or(StakeError::MathOverflow)?;
 
                 if redeem_amount > 0 {

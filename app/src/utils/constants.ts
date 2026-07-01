@@ -1,9 +1,9 @@
-const requiredEnvVars = ['NEXT_PUBLIC_COLLECTION_MINT'] as const;
+const requiredEnvVars = ['NEXT_PUBLIC_COLLECTION_MINT', 'NEXTAUTH_SECRET', 'NEXTAUTH_URL'] as const;
 
 function validateEnv() {
   for (const envVar of requiredEnvVars) {
     if (!process.env[envVar]) {
-      console.error(`Missing required environment variable: ${envVar}`);
+      throw new Error(`Missing required environment variable: ${envVar}`);
     }
   }
 }

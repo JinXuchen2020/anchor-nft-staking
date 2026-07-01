@@ -6,10 +6,10 @@ export const signAndSendTx = async (
   connection: Connection,
   tx: Transaction,
   wallet: AnchorWallet,
-  priorityFeeLamports: number = 10000
+  priorityFeeMicroLamports: number = 10000
 ) => {
   const priorityIx = ComputeBudgetProgram.setComputeUnitPrice({
-    microLamports: priorityFeeLamports,
+    microLamports: priorityFeeMicroLamports,
   })
   tx.add(priorityIx)
   tx.recentBlockhash = (

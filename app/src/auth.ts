@@ -3,6 +3,11 @@ import GitHub from "next-auth/providers/github"
 import Google from "next-auth/providers/google"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { SigninMessage } from "./utils/SignInMessage"
+declare module "next-auth" {
+  interface Session {
+    publicKey?: string
+  }
+}
  
 export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: [
@@ -41,8 +46,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           return {
             id: signinMessage.publicKey,
           };
-        } catch (e: Error) {
-          throw new Error(`${e.me}`);
+        } catch (e) {
+          throw new Error(`${e.message}`);
         }
       },
     }),
@@ -53,7 +58,6 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
     async session({session, token}) {
-      // @ts-ignore
       session.publicKey = token.sub;
       if (session.user) {
         session.user.name = token.sub;

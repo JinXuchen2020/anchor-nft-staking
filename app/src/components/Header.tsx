@@ -41,15 +41,9 @@ export default function Header() {
         signature: serializedSignature,
       });
     } catch (error) {
-      console.log(error);
+      // Silent fail — error details logged server-side
     }
   };
-
-  // useEffect(() => {
-  //   if (wallet.connected && status === "unauthenticated") {
-  //     handleSignIn();
-  //   }
-  // }, [wallet.connected]);
 
   return (
     <header>

@@ -1,23 +1,14 @@
 import {
-    storageModule,
     keypairIdentity,
     Metaplex,
-    programModule,
-    PublicKey,
   } from "@metaplex-foundation/js"
 import { createMint, getAssociatedTokenAddress } from "@solana/spl-token"
 import * as anchor from "@coral-xyz/anchor"
 import { AnchorNftStaking } from "../../target/types/anchor_nft_staking"
-import { publicKey } from "@coral-xyz/anchor/dist/cjs/utils"
-  
+
   export const setupNft = async (program: anchor.Program<AnchorNftStaking>, payer: anchor.web3.Keypair) => {
-    const testProgramId = program.programId.toString();
-
-    const temp_1 = await program.provider.connection.getBalance(new PublicKey("3MjHSv1XSDLLMFNoYw3EgbB48uEfTK85aLbsGLrKWLbD"));
-
     const metaplex = Metaplex.make(program.provider.connection)
-      .use(keypairIdentity(payer))
-      .use(storageModule());
+      .use(keypairIdentity(payer));
   
     const nft = await metaplex
       .nfts()
@@ -34,7 +25,7 @@ import { publicKey } from "@coral-xyz/anchor/dist/cjs/utils"
       program.programId
     )
     const [stakeStatePda] = await anchor.web3.PublicKey.findProgramAddressSync(
-      [payer.publicKey.toBuffer(), nft.tokenAddress.toBuffer()],
+      [payer.publicKey.toBuffer(), nft.mintAddress.toBuffer()],
       program.programId
     )
   

@@ -9,12 +9,6 @@ export const createStakeIx = async (
   nftMint: PublicKey,
   masterEdition: PublicKey
 ) => {
-  const { userNftAccount } = await getProgramPdaAddresses(
-    program,
-    staker,
-    nftMint
-  )
-
   const ix = await program.methods
     .stake()
     .accounts({
@@ -28,13 +22,13 @@ export const createStakeIx = async (
 
 export const createRedeemIx = async (
   program: Program<AnchorNftStaking>,
-  nftMint: PublicKey,
+  nftTokenAccount: PublicKey,
   stakeMint: PublicKey
 ) => {
   const ix = await program.methods
     .redeem()
     .accounts({
-      nftTokenAccount: nftMint,
+      nftTokenAccount: nftTokenAccount,
       stakeMint: stakeMint,
     })
     .instruction()

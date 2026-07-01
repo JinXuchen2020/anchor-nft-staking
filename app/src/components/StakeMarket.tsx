@@ -14,6 +14,7 @@ import {
 } from "@/styles/home"
 import { useEffect, useState } from "react"
 import { PublicKey, Transaction } from "@solana/web3.js"
+import { getAssociatedTokenAddress } from "@solana/spl-token"
 import {
   getAllNftsOwnedByUser,
   getAllUserStakeInfo,
@@ -24,10 +25,10 @@ import {
   createUnstakeIx,
 } from "@/utils/instructions"
 import { signAndSendTx } from "@/utils/transactions"
-import { IdlAccounts, Program, ProgramAccount } from "@coral-xyz/anchor"
+import { IdlAccounts, ProgramAccount } from "@coral-xyz/anchor"
 import Image from "next/image"
-import { AnchorNftStaking, IDL } from "@/utils/anchor_nft_staking"
-import { Nft, NftWithToken, Sft, SftWithToken } from "@metaplex-foundation/js"
+import { AnchorNftStaking } from "@/utils/anchor_nft_staking"
+import { Metaplex, Nft, NftWithToken, Sft, SftWithToken } from "@metaplex-foundation/js"
 import { useWorkspace } from "@/context/anchor"
 
 type UserStakeInfoStruct = IdlAccounts<AnchorNftStaking>["userStakeInfo"]
@@ -36,12 +37,20 @@ interface UserStakeInfoType {
   tokenInfo: Sft | SftWithToken | Nft | NftWithToken
 }
 
+const getStakeMint = async (): Promise<PublicKey> => {
+  if (!workspace.program) throw new Error("Program not available")
+  const [configPda] = PublicKey.findProgramAddressSync(
+    [Buffer.from("config")],
+    workspace.program.programId
+  )
+  const config = await workspace.program.account.stakeConfig.fetch(configPda)
+  return config.rewardMint
+}
+
 export const StakeMarket = () => {
   const [mintsInWallet, setMintsInWallet] = useState<
     (Sft | SftWithToken | Nft | NftWithToken)[]
   >([])
-  const [nftStakingProgram, setNftStakingProgram] =
-    useState<Program<AnchorNftStaking> | null>(null)
   const [allUserStakeInfo, setAllUserStakeInfo] = useState<
     UserStakeInfoType[] | null
   >(null)
@@ -49,6 +58,7 @@ export const StakeMarket = () => {
   const wallet = useAnchorWallet()
 
   const workspace = useWorkspace();
+  const metaplex = new Metaplex(connection);
 
   useEffect(() => {
     if (wallet) {
@@ -73,16 +83,18 @@ export const StakeMarket = () => {
 
   const handleStake = async (mint: PublicKey) => {
     if (wallet && workspace.program && mint) {
+      const nftInfo = await metaplex.nfts().findByMint({ mintAddress: mint })
       const stakeIx = await createStakeIx(
         workspace.program,
         wallet.publicKey,
-        mint // Selected Mint
+        mint,
+        nftInfo.masterEditionAddress
       )
 
       const tx = new Transaction()
       tx.add(stakeIx)
       const txSig = await signAndSendTx(connection, tx, wallet)
-      console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
+      if (process.env.NODE_ENV !== 'production') console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
       const allUserStakeInfo = await getAllUserStakeInfo(
         workspace.program,
         wallet.publicKey
@@ -98,26 +110,36 @@ export const StakeMarket = () => {
   }
   const handleRedeem = async (mint: PublicKey) => {
     if (wallet && workspace.program && mint) {
-      const stakeIx = await createRedeemIx(workspace.program, mint)
+      const [stakeMint, nftTokenAccount] = await Promise.all([
+        getStakeMint(),
+        getAssociatedTokenAddress(mint, wallet.publicKey),
+      ])
+      const redeemIx = await createRedeemIx(workspace.program, nftTokenAccount, stakeMint)
 
       const tx = new Transaction()
-      tx.add(stakeIx)
+      tx.add(redeemIx)
       const txSig = await signAndSendTx(connection, tx, wallet)
-      console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
+      if (process.env.NODE_ENV !== 'production') console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
     }
   }
   const handleUnstake = async (mint: PublicKey) => {
     if (wallet && workspace.program && mint) {
-      const stakeIx = await createUnstakeIx(
+      const [nftInfo, stakeMint] = await Promise.all([
+        metaplex.nfts().findByMint({ mintAddress: mint }),
+        getStakeMint(),
+      ])
+      const unstakeIx = await createUnstakeIx(
         workspace.program,
         wallet.publicKey,
-        mint
+        mint,
+        nftInfo.masterEditionAddress,
+        stakeMint
       )
 
       const tx = new Transaction()
-      tx.add(stakeIx)
+      tx.add(unstakeIx)
       const txSig = await signAndSendTx(connection, tx, wallet)
-      console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
+      if (process.env.NODE_ENV !== 'production') console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
       const allUserStakeInfo = await getAllUserStakeInfo(
         workspace.program,
         wallet.publicKey
@@ -178,14 +200,14 @@ export const StakeMarket = () => {
                       />
                       <ImageButton
                         onClick={() =>
-                          handleUnstake(userStakeInfo.pdaInfo.account.tokenAccount)
+                          handleUnstake(userStakeInfo.tokenInfo.mint.address)
                         }
                       >
                         Unstake
                       </ImageButton>
                       <ImageButton
                         onClick={() =>
-                          handleRedeem(userStakeInfo.pdaInfo.account.tokenAccount)
+                          handleRedeem(userStakeInfo.tokenInfo.mint.address)
                         }
                       >
                         Redeem
