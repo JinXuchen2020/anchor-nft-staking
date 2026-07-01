@@ -1,1 +1,13 @@
-export const PROGRAM_ID = "GzRHyTvHSCUtV3bG428B1xkig2X4grAddVRzK3BRpuhG"; // Replace with your program
+const requiredEnvVars = ['NEXT_PUBLIC_COLLECTION_MINT'] as const;
+
+function validateEnv() {
+  for (const envVar of requiredEnvVars) {
+    if (!process.env[envVar]) {
+      console.error(`Missing required environment variable: ${envVar}`);
+    }
+  }
+}
+
+validateEnv();
+
+export const PROGRAM_ID = process.env.NEXT_PUBLIC_PROGRAM_ID || "GzRHyTvHSCUtV3bG428B1xkig2X4grAddVRzK3BRpuhG";

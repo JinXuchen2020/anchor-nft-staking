@@ -12,12 +12,11 @@ import {
   VaultItems,
   VaultTitle,
 } from "@/styles/home"
-import { use, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { PublicKey, Transaction } from "@solana/web3.js"
 import {
   getAllNftsOwnedByUser,
   getAllUserStakeInfo,
-  getUserInfo,
 } from "@/utils/accounts"
 import {
   createRedeemIx,
@@ -105,8 +104,6 @@ export const StakeMarket = () => {
       tx.add(stakeIx)
       const txSig = await signAndSendTx(connection, tx, wallet)
       console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
-      // const userInfo = await getUserInfo(workspace.program, wallet.publicKey)
-      // setUserInfo(userInfo)
     }
   }
   const handleUnstake = async (mint: PublicKey) => {
@@ -131,8 +128,6 @@ export const StakeMarket = () => {
         wallet.publicKey
       )
       setMintsInWallet(eligibleMint)
-      // const userInfo = await getUserInfo(nftStakingProgram, wallet.publicKey)
-      // setUserInfo(userInfo)
     }
   }
 
@@ -141,9 +136,6 @@ export const StakeMarket = () => {
       <HeaderContainer>
         <HeaderInfoContainer>
           <HeaderTitle>NFT Staking Protocol</HeaderTitle>
-          {/* {userInfo && (
-            <HeaderInfo>{`Total Rewards: ${userInfo.pointBalance}`}</HeaderInfo>
-          )} */}
         </HeaderInfoContainer>
       </HeaderContainer>
       <VaultContainer>

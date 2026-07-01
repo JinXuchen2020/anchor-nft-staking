@@ -1,12 +1,17 @@
 
-import { Connection, Transaction } from "@solana/web3.js"
+import { Connection, Transaction, ComputeBudgetProgram } from "@solana/web3.js"
 import { AnchorWallet } from "@solana/wallet-adapter-react"
 
 export const signAndSendTx = async (
   connection: Connection,
   tx: Transaction,
-  wallet: AnchorWallet
+  wallet: AnchorWallet,
+  priorityFeeLamports: number = 10000
 ) => {
+  const priorityIx = ComputeBudgetProgram.setComputeUnitPrice({
+    microLamports: priorityFeeLamports,
+  })
+  tx.add(priorityIx)
   tx.recentBlockhash = (
     await connection.getLatestBlockhash("singleGossip")
   ).blockhash

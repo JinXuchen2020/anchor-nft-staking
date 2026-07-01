@@ -44,6 +44,7 @@ describe("NFT Staking Tests", async () => {
   });
 
   it("Redeems", async () => {
+    const before = await program.account.userStakeInfo.fetch(stakeStatePda)
     await program.methods
       .redeem()
       .accounts({
@@ -53,7 +54,7 @@ describe("NFT Staking Tests", async () => {
       })
       .rpc();
     const account = await program.account.userStakeInfo.fetch(stakeStatePda)
-    assert.ok(account.stakeState === "Unstaked")
+    assert.ok(account.lastStakeRedeem > before.lastStakeRedeem)
   });
 
   it("Unstakes", async () => {

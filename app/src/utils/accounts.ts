@@ -67,7 +67,7 @@ export const getAllUserStakeInfo = async (
     res.map(async (item) => {
       const tokenInfo = await metaplex
         .nfts()
-        .findByMint({ mintAddress: item.account.tokenAccount })
+        .findByToken({ token: item.account.tokenAccount })
       return { pdaInfo: item, tokenInfo }
     })
   )
