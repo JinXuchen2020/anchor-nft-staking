@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "npx ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts",
+    "test:unit": "npx ts-mocha -p ./tsconfig.json -t 1000000 tests/unit/**/*.ts",
     "build": "anchor build",
     "lint": "cd app && npx next lint --no-cache 2>/dev/null || true"
   },
