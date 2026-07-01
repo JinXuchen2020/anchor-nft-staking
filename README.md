@@ -5,6 +5,10 @@
 [![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](https://opensource.org/licenses/MIT)
 
+<p align="center">
+  <img src="public/thumbnail.svg" width="80%" alt="Anchor NFT Staking">
+</p>
+
 > **English** · A Solana NFT staking dApp where users stake NFTs to earn SPL token rewards.
 > NFTs are locked in-place via Metaplex **FreezeDelegatedAccount** — no asset transfer required.
 >
