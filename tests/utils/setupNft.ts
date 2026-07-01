@@ -20,16 +20,11 @@ import { AnchorNftStaking } from "../../target/types/anchor_nft_staking"
   
     console.log("nft metadata pubkey: ", nft.metadataAddress.toBase58())
     console.log("nft token address: ", nft.tokenAddress.toBase58())
-    const [delegatedAuthPda] = await anchor.web3.PublicKey.findProgramAddressSync(
-      [Buffer.from("authority")],
-      program.programId
-    )
     const [stakeStatePda] = await anchor.web3.PublicKey.findProgramAddressSync(
       [payer.publicKey.toBuffer(), nft.mintAddress.toBuffer()],
       program.programId
     )
-  
-    console.log("delegated authority pda: ", delegatedAuthPda.toBase58())
+
     console.log("stake state pda: ", stakeStatePda.toBase58())
     const [mintAuth] = await anchor.web3.PublicKey.findProgramAddressSync(
       [Buffer.from("mint")],
@@ -49,10 +44,8 @@ import { AnchorNftStaking } from "../../target/types/anchor_nft_staking"
   
     return {
       nft: nft,
-      delegatedAuthPda: delegatedAuthPda,
       stakeStatePda: stakeStatePda,
       mint: mint,
-      mintAuth: mintAuth,
       tokenAddress: tokenAddress,
     }
   }

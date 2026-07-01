@@ -12,7 +12,7 @@ import {
   VaultItems,
   VaultTitle,
 } from "@/styles/home"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { PublicKey, Transaction } from "@solana/web3.js"
 import { getAssociatedTokenAddress } from "@solana/spl-token"
 import {
@@ -30,21 +30,12 @@ import Image from "next/image"
 import { AnchorNftStaking } from "@/utils/anchor_nft_staking"
 import { Metaplex, Nft, NftWithToken, Sft, SftWithToken } from "@metaplex-foundation/js"
 import { useWorkspace } from "@/context/anchor"
+import { notify } from "@/utils/notifications"
 
 type UserStakeInfoStruct = IdlAccounts<AnchorNftStaking>["userStakeInfo"]
 interface UserStakeInfoType {
   pdaInfo: ProgramAccount<UserStakeInfoStruct>
   tokenInfo: Sft | SftWithToken | Nft | NftWithToken
-}
-
-const getStakeMint = async (): Promise<PublicKey> => {
-  if (!workspace.program) throw new Error("Program not available")
-  const [configPda] = PublicKey.findProgramAddressSync(
-    [Buffer.from("config")],
-    workspace.program.programId
-  )
-  const config = await workspace.program.account.stakeConfig.fetch(configPda)
-  return config.rewardMint
 }
 
 export const StakeMarket = () => {
@@ -58,7 +49,16 @@ export const StakeMarket = () => {
   const wallet = useAnchorWallet()
 
   const workspace = useWorkspace();
-  const metaplex = new Metaplex(connection);
+  const metaplex = useMemo(() => new Metaplex(connection), [connection]);
+  const getStakeMint = async (): Promise<PublicKey> => {
+    if (!workspace.program) throw new Error("Program not available")
+    const [configPda] = PublicKey.findProgramAddressSync(
+      [Buffer.from("config")],
+      workspace.program.programId
+    )
+    const config = await workspace.program.account.stakeConfig.fetch(configPda)
+    return config.rewardMint
+  }
 
   useEffect(() => {
     if (wallet) {
@@ -82,74 +82,98 @@ export const StakeMarket = () => {
   // Allow user to select a mint and stake
 
   const handleStake = async (mint: PublicKey) => {
-    if (wallet && workspace.program && mint) {
-      const nftInfo = await metaplex.nfts().findByMint({ mintAddress: mint })
-      const stakeIx = await createStakeIx(
-        workspace.program,
-        wallet.publicKey,
-        mint,
-        nftInfo.masterEditionAddress
-      )
+    try {
+      if (wallet && workspace.program && mint) {
+        const nftInfo = await metaplex.nfts().findByMint({ mintAddress: mint })
+        const stakeIx = await createStakeIx(
+          workspace.program,
+          wallet.publicKey,
+          mint,
+          nftInfo.masterEditionAddress
+        )
 
-      const tx = new Transaction()
-      tx.add(stakeIx)
-      const txSig = await signAndSendTx(connection, tx, wallet)
-      if (process.env.NODE_ENV !== 'production') console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
-      const allUserStakeInfo = await getAllUserStakeInfo(
-        workspace.program,
-        wallet.publicKey
-      )
+        const tx = new Transaction()
+        tx.add(stakeIx)
+        const txSig = await signAndSendTx(connection, tx, wallet)
+        if (process.env.NODE_ENV !== 'production') {
+          const explorerUrl = process.env.NEXT_PUBLIC_EXPLORER_URL || "https://solscan.io"
+          console.log(`${explorerUrl}/tx/${txSig}`)
+        }
+        const allUserStakeInfo = await getAllUserStakeInfo(
+          workspace.program,
+          wallet.publicKey
+        )
 
-      setAllUserStakeInfo(allUserStakeInfo)
-      const eligibleMint = await getAllNftsOwnedByUser(
-        workspace.program.provider.connection,
-        wallet.publicKey
-      )
-      setMintsInWallet(eligibleMint)
+        setAllUserStakeInfo(allUserStakeInfo)
+        const eligibleMint = await getAllNftsOwnedByUser(
+          workspace.program.provider.connection,
+          wallet.publicKey
+        )
+        setMintsInWallet(eligibleMint)
+      }
+    } catch (error) {
+      notify({ type: "error", message: "Stake failed", description: String(error) })
+      console.error("Stake error:", error)
     }
   }
   const handleRedeem = async (mint: PublicKey) => {
-    if (wallet && workspace.program && mint) {
-      const [stakeMint, nftTokenAccount] = await Promise.all([
-        getStakeMint(),
-        getAssociatedTokenAddress(mint, wallet.publicKey),
-      ])
-      const redeemIx = await createRedeemIx(workspace.program, nftTokenAccount, stakeMint)
+    try {
+      if (wallet && workspace.program && mint) {
+        const [stakeMint, nftTokenAccount] = await Promise.all([
+          getStakeMint(),
+          getAssociatedTokenAddress(mint, wallet.publicKey),
+        ])
+        const redeemIx = await createRedeemIx(workspace.program, nftTokenAccount, stakeMint)
 
-      const tx = new Transaction()
-      tx.add(redeemIx)
-      const txSig = await signAndSendTx(connection, tx, wallet)
-      if (process.env.NODE_ENV !== 'production') console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
+        const tx = new Transaction()
+        tx.add(redeemIx)
+        const txSig = await signAndSendTx(connection, tx, wallet)
+        if (process.env.NODE_ENV !== 'production') {
+          const explorerUrl = process.env.NEXT_PUBLIC_EXPLORER_URL || "https://solscan.io"
+          console.log(`${explorerUrl}/tx/${txSig}`)
+        }
+      }
+    } catch (error) {
+      notify({ type: "error", message: "Redeem failed", description: String(error) })
+      console.error("Redeem error:", error)
     }
   }
   const handleUnstake = async (mint: PublicKey) => {
-    if (wallet && workspace.program && mint) {
-      const [nftInfo, stakeMint] = await Promise.all([
-        metaplex.nfts().findByMint({ mintAddress: mint }),
-        getStakeMint(),
-      ])
-      const unstakeIx = await createUnstakeIx(
-        workspace.program,
-        wallet.publicKey,
-        mint,
-        nftInfo.masterEditionAddress,
-        stakeMint
-      )
+    try {
+      if (wallet && workspace.program && mint) {
+        const [nftInfo, stakeMint] = await Promise.all([
+          metaplex.nfts().findByMint({ mintAddress: mint }),
+          getStakeMint(),
+        ])
+        const unstakeIx = await createUnstakeIx(
+          workspace.program,
+          wallet.publicKey,
+          mint,
+          nftInfo.masterEditionAddress,
+          stakeMint
+        )
 
-      const tx = new Transaction()
-      tx.add(unstakeIx)
-      const txSig = await signAndSendTx(connection, tx, wallet)
-      if (process.env.NODE_ENV !== 'production') console.log(`https://solscan.io/tx/${txSig}?cluster=devnet`)
-      const allUserStakeInfo = await getAllUserStakeInfo(
-        workspace.program,
-        wallet.publicKey
-      )
-      setAllUserStakeInfo(allUserStakeInfo)
-      const eligibleMint = await getAllNftsOwnedByUser(
-        workspace.program.provider.connection,
-        wallet.publicKey
-      )
-      setMintsInWallet(eligibleMint)
+        const tx = new Transaction()
+        tx.add(unstakeIx)
+        const txSig = await signAndSendTx(connection, tx, wallet)
+        if (process.env.NODE_ENV !== 'production') {
+          const explorerUrl = process.env.NEXT_PUBLIC_EXPLORER_URL || "https://solscan.io"
+          console.log(`${explorerUrl}/tx/${txSig}`)
+        }
+        const allUserStakeInfo = await getAllUserStakeInfo(
+          workspace.program,
+          wallet.publicKey
+        )
+        setAllUserStakeInfo(allUserStakeInfo)
+        const eligibleMint = await getAllNftsOwnedByUser(
+          workspace.program.provider.connection,
+          wallet.publicKey
+        )
+        setMintsInWallet(eligibleMint)
+      }
+    } catch (error) {
+      notify({ type: "error", message: "Unstake failed", description: String(error) })
+      console.error("Unstake error:", error)
     }
   }
 

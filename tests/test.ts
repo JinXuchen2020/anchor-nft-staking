@@ -4,13 +4,14 @@ import { setupNft } from "./utils/setupNft";
 import assert from "assert"
 
 import { MPL_TOKEN_METADATA_PROGRAM_ID as METADATA_PROGRAM_ID } from "@metaplex-foundation/mpl-token-metadata"
+import { NftWithToken } from "@metaplex-foundation/js"
 
 describe("NFT Staking Tests", async () => {
   const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider); 
 
   let stakeStatePda: anchor.web3.PublicKey;
-  let nft: any;
+  let nft: NftWithToken;
   let mint: anchor.web3.PublicKey;
   let tokenAddress: anchor.web3.PublicKey;
   let configPda: anchor.web3.PublicKey;

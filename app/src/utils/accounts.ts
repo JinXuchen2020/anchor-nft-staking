@@ -1,8 +1,8 @@
 import { Program } from "@coral-xyz/anchor"
 import { AnchorNftStaking } from "./anchor_nft_staking"
-import { Metadata, Metaplex, PublicKey } from "@metaplex-foundation/js"
+import { Metaplex } from "@metaplex-foundation/js"
 import { getAssociatedTokenAddress } from "@solana/spl-token"
-import { Connection } from "@solana/web3.js"
+import { Connection, PublicKey } from "@solana/web3.js"
 
 const metaplexCache = new WeakMap<Connection, Metaplex>()
 

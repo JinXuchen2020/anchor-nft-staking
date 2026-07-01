@@ -54,3 +54,15 @@
 - [R5-T6] 文档 | `app/README.md` | 替换默认 README 为项目专属内容
 - [R5-T7] 清理 | `app/src/app/api/examples/protected/route.ts` | 删除注释掉的代码
 - [R5-T8] 修复 | `package.json` | 锁定依赖版本（移除 ^ 前缀）
+
+## Round 6
+
+### 2026-07-01
+- [R6-T1] 修复 | `app/src/components/StakeMarket.tsx` | 将 getStakeMint 移入组件内部修复作用域错误
+- [R6-T2] 修复 | `app/src/components/StakeMarket.tsx` | 为三个 handlers 添加 try-catch + notify 错误提示
+- [R6-T3] 修复 | `tests/test.ts` | nft 类型从 any 改为 NftWithToken
+- [R6-T4] 清理 | `app/src/utils/accounts.ts` | 删除未使用的 Metadata 导入，统一 PublicKey 来源
+- [R6-T5] 修复 | `app/src/components/Header.tsx` | handleSignIn 添加 await + return 修复逻辑缺陷
+- [R6-T6] 重构 | `app/src/app/api/examples/protected/route.ts` | 迁移到 App Router NextResponse 模式
+- [R6-T7] 重构 | `app/src/components/StakeMarket.tsx` | useMemo 缓存 Metaplex；Solscan URL 改为环境变量
+- [R6-T8] 清理 | `tests/utils/setupNft.ts` | 删除 delegatedAuthPda 死计算，保留 mintAuth
